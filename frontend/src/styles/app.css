@@ -293,6 +293,52 @@
 }
 
 /* MyParcelsPage */
+.filter-select-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-select-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.status-filter-select {
+  min-width: 190px;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.loading-text {
+  margin: 0;
+  font-weight: 600;
+  color: var(--brand-primary);
+}
+
+.spin-icon {
+  animation: spin 1s linear infinite;
+  color: var(--brand-primary);
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .empty-title {
   font-size: 1.1rem;
   margin-bottom: 6px;

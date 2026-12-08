@@ -14,7 +14,7 @@ const AgentPanel = lazy(() => import('./pages/AgentPanel'));
 function RouteLoadingFallback() {
   return (
     <div className="surface-card empty-state route-fallback">
-      <p className="route-fallback-text">Loading Agent Dispatch Console...</p>
+      <p className="route-fallback-text">Loading agent tools…</p>
     </div>
   );
 }

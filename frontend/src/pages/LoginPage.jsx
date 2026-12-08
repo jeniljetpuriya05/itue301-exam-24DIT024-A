@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Clock, MapPin, ShieldCheck, Truck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, Loader2, MapPin, ShieldCheck, Truck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { apiRequest } from '../utils/api';
 import { DEMO_USERS } from '../utils/mockData';
 
 export default function LoginPage() {
@@ -11,32 +12,39 @@ export default function LoginPage() {
   const [email, setEmail] = useState('aarav.patel@swiftparcel.in');
   const [password, setPassword] = useState('swift@123');
   const [selectedRole, setSelectedRole] = useState('customer');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
       setError('Please enter both email and password.');
       return;
     }
+
     setError('');
+    setLoading(true);
+    try {
+      const data = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: { email: email.trim(), password },
+      });
 
-    const inferredName = email
-      .split('@')[0]
-      .replace(/[._-]/g, ' ')
-      .replace(/\b\w/g, (c) => c.toUpperCase());
+      const loggedUser = data.customer || data.user || { email: email.trim(), role: data.role || selectedRole };
+      const resolvedRole = data.role || loggedUser.role || selectedRole;
 
-    login({
-      customer: {
-        name: inferredName || 'SwiftParcel User',
-        email: email.trim(),
-        role: selectedRole,
-      },
-      token: `demo-jwt-${selectedRole}-${Date.now()}`,
-      role: selectedRole,
-    });
+      login({
+        customer: loggedUser,
+        token: data.token,
+        role: resolvedRole,
+      });
 
-    navigate(selectedRole === 'agent' ? '/agent' : '/my-parcels');
+      navigate(resolvedRole === 'agent' ? '/agent' : '/my-parcels');
+    } catch (err) {
+      setError(err.message || 'Unable to sign in. Check credentials or use Quick Demo below.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDemoLogin = (demoUser) => {
@@ -120,7 +128,7 @@ export default function LoginPage() {
           <div className="alert-banner alert-success">
             <span className="icon-inline">
               <CheckCircle2 size={17} />
-              Signed in as <strong>{customer?.name}</strong> ({role})
+              Signed in as <strong>{customer?.name || customer?.email}</strong> ({role})
             </span>
             <button type="button" className="btn btn-secondary btn-sm" onClick={logout}>
               Switch
@@ -163,7 +171,7 @@ export default function LoginPage() {
 
           <div className="form-group">
             <label htmlFor="login-role" className="form-label">
-              Account Role
+              Account Role (Demo fallback)
             </label>
             <select
               id="login-role"
@@ -177,9 +185,10 @@ export default function LoginPage() {
             </select>
           </div>
 
-          <button type="submit" className="btn btn-primary w-full mt-xs">
-            Continue to Dashboard
-            <ArrowRight size={16} />
+          <button type="submit" className="btn btn-primary w-full mt-xs" disabled={loading}>
+            {loading ? <Loader2 size={16} className="spin-icon" /> : null}
+            {loading ? 'Signing in...' : 'Continue to Dashboard'}
+            {!loading && <ArrowRight size={16} />}
           </button>
         </form>
 

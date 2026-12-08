@@ -1,31 +1,58 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, PackagePlus, Receipt, Truck, Zap } from 'lucide-react';
-import { useParcels } from '../context/ParcelContext';
-import { DESTINATION_CITIES } from '../utils/mockData';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, CheckCircle2, Loader2, PackagePlus, Receipt, Truck, Zap } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { apiRequest } from '../utils/api';
+import { DESTINATION_CITIES, INITIAL_HUBS } from '../utils/mockData';
 import { calculateParcelCharge, getChargeBreakdown } from '../utils/pricing';
 
 const QUICK_WEIGHTS = [0.5, 1, 2, 5, 10];
 
 export default function BookParcelPage() {
-  const { hubs, bookParcel } = useParcels();
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
 
-  const [originHub, setOriginHub] = useState(hubs[0]?.name || 'Ahmedabad Central Hub');
+  const [hubs, setHubs] = useState(INITIAL_HUBS);
+  const [originHubId, setOriginHubId] = useState(INITIAL_HUBS[0]?.id || '');
   const [destinationCity, setDestinationCity] = useState('Surat');
   const [weightKg, setWeightKg] = useState('2');
   const [serviceType, setServiceType] = useState('express');
+
+  const [submitting, setSubmitting] = useState(false);
   const [bookedParcel, setBookedParcel] = useState(null);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    let ignore = false;
+    async function loadHubs() {
+      try {
+        const data = await apiRequest('/hubs', { token });
+        const list = Array.isArray(data) ? data : data?.hubs || data?.data || [];
+        if (!ignore && list.length > 0) {
+          setHubs(list);
+          setOriginHubId(list[0]._id || list[0].id);
+        }
+      } catch {
+        // Keep initial hubs if backend /hubs is not yet reachable
+      }
+    }
+    loadHubs();
+    return () => {
+      ignore = true;
+    };
+  }, [token]);
 
   // Derived during render from controlled state (not stored in separate state)
   const estimatedCharge = calculateParcelCharge(weightKg, serviceType);
   const breakdown = getChargeBreakdown(weightKg, serviceType);
 
-  const handleSubmit = (e) => {
+  const selectedHub = hubs.find((h) => (h._id || h.id) === originHubId) || hubs[0];
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const numericWeight = Number(weightKg);
 
-    if (!originHub) {
+    if (!originHubId) {
       setError('Please select an origin hub.');
       return;
     }
@@ -39,13 +66,30 @@ export default function BookParcelPage() {
     }
 
     setError('');
-    const created = bookParcel({
-      originHub,
-      destinationCity,
-      weightKg: numericWeight,
-      serviceType,
-    });
-    setBookedParcel(created);
+    setSubmitting(true);
+    try {
+      const response = await apiRequest('/parcels', {
+        method: 'POST',
+        token,
+        body: {
+          originHubId,
+          destinationCity: destinationCity.trim(),
+          weightKg: numericWeight,
+          serviceType,
+        },
+      });
+      const created = response?.parcel || response?.data || response;
+      setBookedParcel(created);
+    } catch (err) {
+      if (err.status === 401) {
+        logout();
+        navigate('/', { replace: true });
+        return;
+      }
+      setError(err.message || 'Unable to book parcel. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -67,9 +111,8 @@ export default function BookParcelPage() {
           <div className="icon-inline">
             <CheckCircle2 size={20} />
             <span>
-              Parcel <strong>{bookedParcel.trackingId}</strong> booked to{' '}
-              <strong>{bookedParcel.destinationCity}</strong> for{' '}
-              <strong>₹{bookedParcel.charge}</strong>!
+              Parcel booked! Tracking ID: <strong>{bookedParcel.trackingId}</strong> to{' '}
+              <strong>{bookedParcel.destinationCity}</strong> (₹{bookedParcel.charge ?? estimatedCharge})
             </span>
           </div>
           <Link to="/my-parcels" className="btn btn-primary btn-sm">
@@ -90,14 +133,17 @@ export default function BookParcelPage() {
             <select
               id="origin-hub"
               className="form-control"
-              value={originHub}
-              onChange={(e) => setOriginHub(e.target.value)}
+              value={originHubId}
+              onChange={(e) => setOriginHubId(e.target.value)}
             >
-              {hubs.map((hub) => (
-                <option key={hub.id} value={hub.name}>
-                  {hub.name} ({hub.city} - {hub.pincode})
-                </option>
-              ))}
+              {hubs.map((hub) => {
+                const hubKey = hub._id || hub.id;
+                return (
+                  <option key={hubKey} value={hubKey}>
+                    {hub.name} ({hub.city} - {hub.pincode})
+                  </option>
+                );
+              })}
             </select>
           </div>
 
@@ -186,9 +232,9 @@ export default function BookParcelPage() {
             <span className="estimate-service-tag">{serviceType}</span>
           </div>
 
-          <button type="submit" className="btn btn-primary w-full">
-            <PackagePlus size={18} />
-            Confirm &amp; Book Parcel
+          <button type="submit" className="btn btn-primary w-full" disabled={submitting}>
+            {submitting ? <Loader2 size={18} className="spin-icon" /> : <PackagePlus size={18} />}
+            {submitting ? 'Booking Parcel...' : 'Confirm & Book Parcel'}
           </button>
         </form>
 
@@ -199,7 +245,9 @@ export default function BookParcelPage() {
           </div>
 
           <div className="quote-route">
-            <span className="quote-origin">{originHub.split(' ')[0]} Hub</span>
+            <span className="quote-origin">
+              {(selectedHub?.name || 'Origin').split(' ')[0]} Hub
+            </span>
             <ArrowRight size={16} color="#2563eb" />
             <span className="quote-dest">{destinationCity || 'Destination'}</span>
           </div>
