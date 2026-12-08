@@ -20,10 +20,10 @@ export async function register(req, res, next) {
   try {
     const { name, email, password, phone } = req.body || {};
 
-    if (!name || !email || !password || !phone) {
+    if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
-        message: 'name, email, password, and phone are required.',
+        message: 'name, email, and password are required.',
       });
     }
 
@@ -43,7 +43,7 @@ export async function register(req, res, next) {
       name: String(name).trim(),
       email: normalizedEmail,
       password: hashedPassword,
-      phone: String(phone).trim(),
+      phone: phone ? String(phone).trim() : '',
       role: 'customer',
     });
 

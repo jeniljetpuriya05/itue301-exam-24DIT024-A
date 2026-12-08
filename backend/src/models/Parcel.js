@@ -7,7 +7,6 @@ const parcelSchema = new mongoose.Schema(
       required: [true, 'Tracking ID is required'],
       unique: true,
       trim: true,
-      match: [/^SP-\d{4}-\d{4,}$/, 'Tracking ID must follow SP-YYYY-NNNN format'],
     },
     customerId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -29,17 +28,17 @@ const parcelSchema = new mongoose.Schema(
       type: Number,
       required: [true, 'Weight in kg is required'],
       min: [0.1, 'Weight must be at least 0.1 kg'],
-      max: [100, 'Weight cannot exceed 100 kg'],
+      max: [30, 'Weight cannot exceed 30 kg'],
     },
     serviceType: {
       type: String,
-      required: [true, 'Service type is required'],
       enum: ['standard', 'express'],
+      default: 'standard',
     },
     charge: {
       type: Number,
       required: [true, 'Charge is required'],
-      min: [50, 'Charge cannot be less than ₹50'],
+      min: [0, 'Charge cannot be negative'],
     },
     status: {
       type: String,
@@ -52,5 +51,7 @@ const parcelSchema = new mongoose.Schema(
     collection: 'Parcel',
   }
 );
+
+parcelSchema.index({ customerId: 1, createdAt: -1 });
 
 export const Parcel = mongoose.model('Parcel', parcelSchema);

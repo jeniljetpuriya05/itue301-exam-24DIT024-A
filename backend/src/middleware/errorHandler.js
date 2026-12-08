@@ -10,21 +10,23 @@ export function notFoundHandler(req, res) {
 
 /**
  * Global Express error handler registered last.
- * Returns structured JSON { success: false, message } with no stack trace.
+ * Maps Mongoose ValidationError (400 + list of messages), duplicate key 11000 (409),
+ * and CastError (400) to structured JSON with no stack trace.
  */
-export function globalErrorHandler(err, req, res, _next) {
+export function globalErrorHandler(err, _req, res, _next) {
   if (err.name === 'ValidationError') {
-    const firstMessage = Object.values(err.errors || {})[0]?.message || 'Validation failed.';
+    const errors = Object.values(err.errors || {}).map((e) => e.message);
     return res.status(400).json({
       success: false,
-      message: firstMessage,
+      message: errors[0] || 'Validation failed.',
+      errors,
     });
   }
 
   if (err.name === 'CastError') {
     return res.status(400).json({
       success: false,
-      message: `Invalid ${err.path || 'identifier'} format.`,
+      message: `Invalid ${err.path || 'ID'} format.`,
     });
   }
 
@@ -32,7 +34,7 @@ export function globalErrorHandler(err, req, res, _next) {
     const field = Object.keys(err.keyPattern || {})[0] || 'field';
     return res.status(409).json({
       success: false,
-      message: `Duplicate value for ${field}.`,
+      message: `${field} is already registered.`,
     });
   }
 

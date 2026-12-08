@@ -9,7 +9,7 @@ const SEED_HUBS = [
   { name: 'Ahmedabad Central Hub', city: 'Ahmedabad', pincode: '380001', isOperational: true },
   { name: 'Surat Diamond City Hub', city: 'Surat', pincode: '395003', isOperational: true },
   { name: 'Vadodara Express Hub', city: 'Vadodara', pincode: '390001', isOperational: true },
-  { name: 'Rajkot Saurashtra Hub', city: 'Rajkot', pincode: '360001', isOperational: true },
+  { name: 'Rajkot Saurashtra Hub', city: 'Rajkot', pincode: '360001', isOperational: false },
   { name: 'Anand Charotar Hub', city: 'Anand', pincode: '388001', isOperational: true },
 ];
 
@@ -17,7 +17,7 @@ async function runSeed() {
   await connectDatabase();
 
   for (const hubData of SEED_HUBS) {
-    await Hub.updateOne({ name: hubData.name }, { $setOnInsert: hubData }, { upsert: true });
+    await Hub.updateOne({ name: hubData.name }, { $set: hubData }, { upsert: true });
   }
 
   const defaultPassword = await bcrypt.hash('swift@123', 10);
@@ -51,7 +51,7 @@ async function runSeed() {
     { upsert: true }
   );
 
-  console.log('Seed completed: 5 hubs, 1 customer, and 1 agent ensured.');
+  console.log('Seed completed: 5 hubs (1 non-operational), 1 customer, and 1 agent ensured.');
   await mongoose.disconnect();
 }
 

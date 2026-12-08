@@ -28,11 +28,11 @@ export function validateParcel(req, res, next) {
     weightKg === '' ||
     !Number.isFinite(numericWeight) ||
     numericWeight < 0.1 ||
-    numericWeight > 100
+    numericWeight > 30
   ) {
     return res.status(400).json({
       success: false,
-      message: 'weightKg must be a valid number between 0.1 and 100.',
+      message: 'weightKg must be a valid number between 0.1 and 30.',
     });
   }
 
