@@ -48,3 +48,20 @@ Measured using `npm run build` (`vite v6.4.6`) in `frontend/`:
 ### Verification Checklist for Evaluation
 1. **Build output screenshot**: Run `cd frontend && npm run build` — `dist/assets/AgentPanel-*.js` is emitted as an independent chunk.
 2. **DevTools Network tab (Slow 3G)**: Open `http://localhost:5173/`, sign in as **Delivery Agent**, open Chrome DevTools → **Network** → throttle to **Slow 3G**, and navigate to `/agent` to observe `AgentPanel-*.js` downloading only when `/agent` is opened.
+
+---
+
+## Task 3: Express REST API, Middleware Pipeline & Richardson Maturity Model
+
+### Backend Folder Structure (`backend/`)
+- `src/config/db.js` — MongoDB connection via Mongoose
+- `src/models/` — `Customer.js`, `Hub.js`, `Parcel.js` with schema-level validation (`required`, `unique`, `enum`, `min`/`max`, `match`)
+- `src/middleware/` — `requestLogger.js`, `authGuard.js`, `authorize.js`, `validateParcel.js`, `errorHandler.js`
+- `src/controllers/` — `authController.js`, `hubController.js`, `parcelController.js`
+- `src/routes/` — `authRoutes.js`, `hubRoutes.js`, `parcelRoutes.js`
+- `src/app.js` & `src/server.js` — Pipeline order: `requestLogger` → `cors` → `express.json()` → `/api/v1/*` routers → `notFoundHandler` (404) → `globalErrorHandler`
+
+### Richardson Maturity Model
+This API reaches **Level 2 (Resources + HTTP Verbs + Status Codes)** of the Richardson Maturity Model.
+It models distinct resource URIs (`/api/v1/auth`, `/api/v1/hubs`, `/api/v1/parcels`) and uses proper HTTP methods (`GET`, `POST`, `PATCH`) with semantic status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`), without HATEOAS hypermedia links (Level 3).
+
