@@ -1,12 +1,26 @@
+import { cache, HUBS_CACHE_KEY } from '../config/cache.js';
 import { Hub } from '../models/Hub.js';
 
 /**
  * GET /api/v1/hubs
- * Public: lists all regional hubs.
+ * Public: serves hubs from node-cache (60s TTL, X-Cache: HIT) or MongoDB (X-Cache: MISS).
  */
 export async function getHubs(_req, res, next) {
   try {
-    const hubs = await Hub.find().sort({ name: 1 });
+    const cachedHubs = cache.get(HUBS_CACHE_KEY);
+    if (cachedHubs) {
+      res.set('X-Cache', 'HIT');
+      return res.status(200).json({
+        success: true,
+        count: cachedHubs.length,
+        hubs: cachedHubs,
+      });
+    }
+
+    const hubs = await Hub.find().sort({ name: 1 }).lean();
+    cache.set(HUBS_CACHE_KEY, hubs, 60);
+
+    res.set('X-Cache', 'MISS');
     return res.status(200).json({
       success: true,
       count: hubs.length,
@@ -19,7 +33,7 @@ export async function getHubs(_req, res, next) {
 
 /**
  * PATCH /api/v1/hubs/:id
- * Agent only: toggles a hub's isOperational boolean flag.
+ * Agent only: toggles isOperational and invalidates cached hubs key.
  */
 export async function toggleHubOperational(req, res, next) {
   try {
@@ -33,6 +47,8 @@ export async function toggleHubOperational(req, res, next) {
 
     hub.isOperational = !hub.isOperational;
     await hub.save();
+
+    cache.del(HUBS_CACHE_KEY);
 
     return res.status(200).json({
       success: true,

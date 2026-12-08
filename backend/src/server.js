@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import app from './app.js';
 import { connectDatabase } from './config/db.js';
+import './listeners/notificationListener.js';
 
 const PORT = Number(process.env.PORT) || 5000;
 

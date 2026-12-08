@@ -65,3 +65,27 @@ Measured using `npm run build` (`vite v6.4.6`) in `frontend/`:
 This API reaches **Level 2 (Resources + HTTP Verbs + Status Codes)** of the Richardson Maturity Model.
 It models distinct resource URIs (`/api/v1/auth`, `/api/v1/hubs`, `/api/v1/parcels`) and uses proper HTTP methods (`GET`, `POST`, `PATCH`) with semantic status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`), without HATEOAS hypermedia links (Level 3).
 
+---
+
+## Task 5: Caching, Event-Driven Processing & Scaling Analysis
+
+### (b) `GET /api/v1/hubs` Cache Response-Time Evidence (`node-cache`, 60s TTL)
+Record 3 `X-Cache: MISS` and 3 `X-Cache: HIT` response times from Postman:
+
+| Request # | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
+| --- | --- | --- |
+| 1 | _record from Postman_ | _record from Postman_ |
+| 2 | _record from Postman_ | _record from Postman_ |
+| 3 | _record from Postman_ | _record from Postman_ |
+| **Average** | **_avg ms_** | **_avg ms_** |
+
+**Interpretation:** Cache `HIT` responses are significantly faster than `MISS` responses because `node-cache` serves the serialized hub list directly from RAM instead of executing a network round-trip and query against MongoDB.
+
+### (c) Event-Driven Background Processing (`EventEmitter`)
+- Custom emitter in `backend/src/events/parcelEvents.js` and async 2-second SMS listener in `backend/src/listeners/notificationListener.js` (registered once in `backend/src/server.js`).
+- `POST /api/v1/parcels` emits `parcel-booked` and immediately returns `201`, so `requestLogger` logs `[POST] [/api/v1/parcels] [201] [...]` **before** `[NOTIFY] done`.
+
+### (d) Scaling Analysis (3 Instances Behind a Load Balancer)
+With 3 backend instances behind a load balancer, in-memory `node-cache` causes **cache inconsistency**: each instance holds a separate local cache, so `PATCH /api/v1/hubs/:id` only invalidates the cache on the instance that handled the request while the other two serve stale data until TTL expiry. Similarly, an in-process `EventEmitter` only triggers listeners inside the same Node.js process, so background jobs are lost if that instance restarts and cannot be distributed across worker instances. To preserve **stateless service design**, replace `node-cache` with a shared distributed cache like **Redis**, and replace the in-process `EventEmitter` with an external message broker/queue such as **BullMQ (Redis)** or **RabbitMQ**.
+
+
