@@ -1,0 +1,358 @@
+/* ==========================================================================
+   SwiftParcel External Stylesheet — Components & Pages (Light Theme)
+   ========================================================================== */
+
+/* Shared helpers */
+.w-full {
+  width: 100%;
+}
+
+.mt-xs {
+  margin-top: 4px;
+}
+
+.icon-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.text-brand {
+  color: var(--brand-primary);
+}
+
+.text-success {
+  color: var(--success-text);
+}
+
+.text-strong {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.text-capitalize {
+  text-transform: capitalize;
+}
+
+/* NavBar */
+.nav-user-name {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ParcelCard */
+.parcel-id-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copy-id-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-muted);
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.15s ease;
+}
+
+.copy-id-btn:hover {
+  color: var(--brand-primary);
+}
+
+.copy-id-btn.copied {
+  color: var(--success-text);
+}
+
+.parcel-destination-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+/* Status Pill Colour-Map Classes */
+.status-booked {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+.status-booked .status-dot {
+  background-color: #2563eb;
+}
+
+.status-in-transit {
+  background-color: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+.status-in-transit .status-dot {
+  background-color: #ea580c;
+}
+
+.status-out-for-delivery {
+  background-color: #f5f3ff;
+  color: #6d28d9;
+  border: 1px solid #ddd6fe;
+}
+.status-out-for-delivery .status-dot {
+  background-color: #7c3aed;
+}
+
+.status-delivered {
+  background-color: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+.status-delivered .status-dot {
+  background-color: #059669;
+}
+
+.status-cancelled {
+  background-color: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+.status-cancelled .status-dot {
+  background-color: #64748b;
+}
+
+.parcel-meta-value-icon {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.parcel-footer-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ProtectedRoute & Fallbacks */
+.restricted-card {
+  max-width: 520px;
+  margin: 40px auto;
+}
+
+.restricted-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+}
+
+.restricted-title {
+  font-size: 1.3rem;
+  margin-bottom: 8px;
+}
+
+.restricted-desc {
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.restricted-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.route-fallback {
+  margin-top: 24px;
+}
+
+.route-fallback-text {
+  margin: 0;
+  font-weight: 600;
+  color: var(--brand-primary);
+}
+
+/* LoginPage */
+.hero-title {
+  font-size: 2.15rem;
+  line-height: 1.18;
+  margin-top: 16px;
+  color: var(--text-primary);
+}
+
+.hero-desc {
+  color: var(--text-secondary);
+  margin-top: 12px;
+  font-size: 1rem;
+  max-width: 48ch;
+}
+
+.feature-title {
+  font-size: 0.94rem;
+}
+
+.feature-desc {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.login-title {
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+.login-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-top: 4px;
+  margin-bottom: 20px;
+}
+
+.demo-section {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-light);
+}
+
+.demo-heading {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* BookParcelPage */
+.service-option-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+}
+
+.service-option-sub {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.estimate-banner {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--brand-primary-soft);
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.estimate-service-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.quote-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quote-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.quote-origin {
+  color: var(--text-primary);
+}
+
+.quote-dest {
+  color: var(--brand-primary);
+}
+
+.quote-formula-note {
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* MyParcelsPage */
+.empty-title {
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+}
+
+.empty-desc {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* AgentPanel */
+.agent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-primary-soft);
+  color: #1d4ed8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.agent-table-card {
+  overflow-x: auto;
+}
+
+.agent-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.agent-table thead tr {
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-canvas);
+}
+
+.agent-table th {
+  padding: 14px 16px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.agent-table tbody tr {
+  border-bottom: 1px solid var(--bg-subtle);
+}
+
+.agent-table td {
+  padding: 14px 16px;
+}
+
+.agent-tracking-cell {
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.agent-status-select {
+  max-width: 190px;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+}
